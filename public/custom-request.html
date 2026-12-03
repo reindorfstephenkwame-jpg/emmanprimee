@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Custom request — Import desk</title><link rel="icon" href="/assets/logo-mark.png" type="image/png"><link rel="stylesheet" href="/brand.css"><link rel="stylesheet" href="/styles.css"></head>
+<body>
+  <main class="catalog-section">
+    <a href="/">&larr; Back to catalogue</a>
+    <div class="section-heading"><div><p class="section-index">CUSTOM SOURCING</p><h2>Describe the item</h2></div></div>
+    <form id="customForm" class="custom-form">
+      <label>Description (required)<textarea name="description" required maxlength="500" placeholder="Brand, model, size, colour and quantity"></textarea></label>
+      <label>Product link (optional)<input name="link" type="url" maxlength="500" placeholder="https://"></label>
+      <label>Quantity<input name="qty" type="number" min="1" max="999" value="1"></label>
+      <label>Product budget in GHS (optional; excludes shipping)<input name="budgetGhs" type="number" min="0" step="0.01"></label>
+      <label>Shipping preference (optional)
+        <select name="shippingMode">
+          <option value="">I’ll decide after the estimate</option>
+          <option value="air">Air — 7–14 days</option>
+          <option value="sea">Sea cargo — 45–55 days</option>
+        </select>
+      </label>
+      <p class="form-help">Shipping is charged separately based on the goods' weight. The team confirms the amount before payment.</p>
+      <label>Reference photo (optional)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+      <div id="turnstile" class="turnstile-check"></div>
+      <p class="consent" id="photoConsent">Your photo is stored to match your request. Do not include people or personal documents.</p>
+      <p id="customError" role="alert"></p>
+      <button class="button button-accent" type="submit">Review request</button>
+    </form>
+  </main>
+  <script src="/api.js" defer></script>
+  <script src="/custom-request.js" defer></script>
+</body>
+</html>

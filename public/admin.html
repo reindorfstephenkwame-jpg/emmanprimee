@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin — Import desk</title><link rel="icon" href="/assets/logo-mark.png" type="image/png"><link rel="stylesheet" href="/brand.css"><link rel="stylesheet" href="/styles.css"></head>
+<body>
+  <main class="catalog-section admin-page">
+    <a class="brand admin-brand" href="/" aria-label="EmmanPrime home"><img data-brand-logo src="/assets/logo-header.png" width="256" height="52" alt=""></a>
+    <div class="section-heading admin-heading"><div><p class="section-index">EMMANPRIME / OPERATIONS</p><h1>Admin desk</h1></div><span>Catalogue · freight · requests</span></div>
+    <section id="loginPanel" class="setup-panel">
+      <form id="loginForm" class="custom-form">
+        <label>Email<input name="email" type="email" autocomplete="username" required maxlength="254"></label>
+        <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+        <label>Google Authenticator code<input name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label>
+        <div id="turnstile" class="turnstile-check"></div>
+        <p id="loginError" role="alert"></p>
+        <button class="button button-accent" type="submit">Sign in</button>
+      </form>
+    </section>
+    <section id="dashboard" class="admin-dashboard" hidden>
+      <div class="admin-toolbar"><p id="adminIdentity"></p><div class="admin-actions"><button id="refreshDashboard" class="button" type="button">Refresh</button><button id="logout" class="button" type="button">Sign out</button></div></div>
+      <p id="adminStatus" class="admin-status" role="status" aria-live="polite"></p>
+      <nav class="admin-nav" aria-label="Admin sections">
+        <button type="button" data-section="overviewPanel" aria-current="page">Overview</button>
+        <button type="button" data-section="productsPanel">Products</button>
+        <button type="button" data-section="categoriesPanel">Categories</button>
+        <button type="button" data-section="operationsPanel">Pricing &amp; shipping</button>
+        <button type="button" data-section="photosPanel">Request photos</button>
+        <button type="button" data-section="teamPanel" id="teamNav" hidden>Team</button>
+        <button type="button" data-section="auditPanel">Audit</button>
+      </nav>
+
+      <section id="overviewPanel" class="admin-view">
+        <div class="section-heading admin-subheading"><div><p class="section-index">TODAY'S DESK</p><h2>At a glance</h2></div></div>
+        <div id="overviewStats" class="admin-stat-grid"></div>
+        <div class="admin-content-grid">
+          <section><h3>Product interest · last 30 days</h3><div id="demandTable" class="admin-table"></div></section>
+          <section><h3>Latest changes</h3><div id="auditPreview" class="admin-table"></div></section>
+        </div>
+      </section>
+
+      <section id="productsPanel" class="admin-view" hidden>
+        <div class="section-heading admin-subheading"><div><p class="section-index">CATALOGUE</p><h2>Products</h2></div><button id="newProduct" class="button" type="button">Add product</button></div>
+        <form id="productForm" class="custom-form admin-form">
+          <h3 id="productFormHeading" class="form-span">Add a product</h3>
+          <label>SKU<input name="sku" required maxlength="32" pattern="[A-Z0-9\-]{1,32}" autocomplete="off"></label>
+          <label>URL name<input name="slug" required maxlength="120" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" autocomplete="off"></label>
+          <label>Product name<input name="name" required maxlength="160"></label>
+          <label>Category<select name="category_id" required></select></label>
+          <label class="form-span">Description<textarea name="description" maxlength="4000" rows="3"></textarea></label>
+          <label>Factory cost (CNY fen)<input name="cost_cny_fen" type="number" min="0" max="1000000000" step="1" required></label>
+          <label>Weight (kg)<input name="weight_kg" type="number" min="0" max="100000" step="0.001" required></label>
+          <label>Volume (m³)<input name="cbm" type="number" min="0" max="100000" step="0.001" required></label>
+          <label>Minimum order quantity<input name="moq" type="number" min="1" max="100000" step="1" required></label>
+          <label>Availability<select name="availability"><option value="in_stock">In stock</option><option value="pre_order">Pre-order</option></select></label>
+          <label>Margin override (%)<input name="margin_pct_override" type="number" min="0" max="10000" step="0.01"></label>
+          <label>Flat margin override (pesewas)<input name="margin_flat_override_pesewas" type="number" min="0" max="1000000000" step="1"></label>
+          <label class="form-span">Options (one per line: Name: value, value)<textarea name="options" rows="3" placeholder="Colour: Black, White&#10;Size: Small, Large"></textarea></label>
+          <p class="form-help form-span">Air and Sea are available for every product. Transit is 7–14 days by air and 45–55 days by sea. Shipping is quoted separately based on the goods' weight.</p>
+          <label class="admin-check"><input name="published" type="checkbox"> Show this product in the catalogue</label>
+          <div class="admin-form-actions form-span"><button id="saveProduct" class="button button-accent" type="submit">Save product</button><button id="cancelProductEdit" class="button" type="button" hidden>Cancel edit</button></div>
+        </form>
+        <h3>Catalogue records</h3>
+        <div id="productTable" class="admin-table"></div>
+      </section>
+
+      <section id="categoriesPanel" class="admin-view" hidden>
+        <div class="section-heading admin-subheading"><div><p class="section-index">CATALOGUE STRUCTURE</p><h2>Categories</h2></div></div>
+        <form id="categoryForm" class="custom-form admin-form">
+          <h3 class="form-span">Add or update a category</h3>
+          <label>Name<input name="name" required maxlength="80"></label>
+          <label>URL name<input name="slug" required maxlength="80" pattern="[a-z0-9]+(?:-[a-z0-9]+)*"></label>
+          <label>Parent category<select name="parent_id"><option value="">Top level</option></select></label>
+          <label>Sort order<input name="sort" type="number" min="0" max="100000" step="1" value="0" required></label>
+          <label>Margin (%)<input name="margin_pct" type="number" min="0" max="10000" step="0.01" value="15"></label>
+          <label>Flat margin (pesewas)<input name="margin_flat_pesewas" type="number" min="0" max="1000000000" step="1" value="0" required></label>
+          <div class="admin-form-actions form-span"><button class="button button-accent" type="submit">Save category</button><button id="cancelCategoryEdit" class="button" type="button" hidden>Cancel edit</button></div>
+        </form>
+        <div id="categoryTable" class="admin-table"></div>
+      </section>
+
+      <section id="operationsPanel" class="admin-view" hidden>
+        <div class="section-heading admin-subheading"><div><p class="section-index">SELLING &amp; FREIGHT</p><h2>Pricing and shipping</h2></div></div>
+        <form id="settingsForm" class="custom-form admin-form">
+          <h3 class="form-span">Store settings</h3>
+          <label>CNY to GHS rate<input name="cny_ghs_rate" type="number" min="0.000001" step="any" required></label>
+          <label>Air freight (GHS per kg)<input name="air_per_kg_ghs" type="number" min="0" step="0.01" required></label>
+          <label>Sea cargo freight (GHS per m³)<input name="sea_per_cbm_ghs" type="number" min="0" step="0.01" required></label>
+          <label>Round prices up by (GHS)<input name="round_to_ghs" type="number" min="1" step="1" required></label>
+          <label>Default margin (%)<input name="default_margin_pct" type="number" min="0" step="0.01" required></label>
+          <label>Default flat margin (pesewas)<input name="default_margin_flat_pesewas" type="number" min="0" step="1" required></label>
+          <label>WhatsApp number (country code, digits only)<input name="whatsapp_number" type="tel" inputmode="numeric" pattern="[0-9]{8,15}" required></label>
+          <label>Request-photo retention (days)<input name="photo_retention_days" type="number" min="1" max="3650" step="1" required></label>
+          <p class="form-help form-span">Freight rates are staff reference only and are not added to catalogue goods prices. Confirm the final shipping charge separately based on the goods' weight.</p>
+          <p id="pricesUpdated" class="form-help form-span"></p>
+          <div class="admin-form-actions form-span"><button class="button button-accent" type="submit">Save settings</button></div>
+        </form>
+        <h3>Shipment cutoffs</h3>
+        <form id="cutoffForm" class="custom-form admin-form">
+          <input name="id" type="hidden">
+          <label>Method<select name="mode"><option value="air">Air</option><option value="sea">Sea cargo</option></select></label>
+          <label>Closes on<input name="closes_on" type="date" required></label>
+          <label class="form-span">Arrival note (optional)<input name="eta_text" maxlength="160"></label>
+          <div class="admin-form-actions form-span"><button class="button button-accent" type="submit">Save cutoff</button><button id="cancelCutoffEdit" class="button" type="button" hidden>Cancel edit</button></div>
+        </form>
+        <div id="cutoffTable" class="admin-table"></div>
+      </section>
+
+      <section id="photosPanel" class="admin-view" hidden>
+        <div class="section-heading admin-subheading"><div><p class="section-index">CUSTOM REQUESTS</p><h2>Request photos</h2></div></div>
+        <p class="form-help">Photos are private to the admin team. Pin a photo to keep it beyond its expiry date.</p>
+        <div id="photoTable" class="admin-table"></div>
+        <section class="admin-verify">
+          <h3>Check a WhatsApp handoff</h3>
+          <form id="verifyForm" class="custom-form">
+            <label>Paste the full message<textarea name="message" rows="7" maxlength="12000" required></textarea></label>
+            <button class="button button-accent" type="submit">Verify message</button>
+          </form>
+          <p id="verifyResult" role="status"></p>
+        </section>
+      </section>
+
+      <section id="teamPanel" class="admin-view" hidden>
+        <div class="section-heading admin-subheading"><div><p class="section-index">ACCESS CONTROL</p><h2>Team</h2></div></div>
+        <form id="inviteForm" class="custom-form admin-form">
+          <h3 class="form-span">Invite an admin</h3>
+          <label>Email address<input name="email" type="email" maxlength="254" required></label>
+          <label>Access level<select name="role"><option value="staff">Staff</option><option value="owner">Owner</option></select></label>
+          <div class="admin-form-actions form-span"><button class="button button-accent" type="submit">Create invitation</button></div>
+        </form>
+        <p id="inviteResult" class="form-help"></p>
+        <div id="userTable" class="admin-table"></div>
+      </section>
+
+      <section id="auditPanel" class="admin-view" hidden>
+        <div class="section-heading admin-subheading"><div><p class="section-index">ACCOUNTABILITY</p><h2>Audit history</h2></div></div>
+        <div id="auditTable" class="admin-table"></div>
+      </section>
+    </section>
+  </main>
+  <script src="/api.js" defer></script>
+  <script src="/admin.js" defer></script>
+</body>
+</html>

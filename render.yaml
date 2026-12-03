@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: emmanprime
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/catalog
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DEV_MEMORY_DB
+        value: false
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ALLOWED_ORIGIN
+        sync: false
+      - key: TRUST_PROXY
+        value: "1"
+      - key: TURNSTILE_SITE_KEY
+        sync: false
+      - key: TURNSTILE_SECRET
+        sync: false
+      - key: TOTP_ENC_KEY
+        sync: false
+      - key: HANDOFF_HMAC_KEYS
+        sync: false
+      - key: HANDOFF_HMAC_CURRENT
+        value: v1
+      - key: ADMIN_API_KEY
+        sync: false
+      - key: CRON_KEY
+        sync: false

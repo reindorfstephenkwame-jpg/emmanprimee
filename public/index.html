@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#042258">
+  <link rel="icon" href="/assets/logo-mark.png" type="image/png">
+  <title>Import desk — China sourcing for Ghana</title>
+  <link rel="stylesheet" href="/brand.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-main">
+      <a class="brand" href="/" aria-label="EmmanPrime home">
+        <img data-brand-logo src="/assets/logo-header.png" width="256" height="52" alt="">
+      </a>
+      <form class="search" id="searchForm" role="search">
+        <label class="sr-only" for="searchInput">Search catalogue</label>
+        <input id="searchInput" name="search" placeholder="Search items, brands or SKUs" autocomplete="off">
+        <button type="submit">Search</button>
+      </form>
+      <a class="whatsapp-header" data-whatsapp href="https://wa.me/233000000000" target="_blank" rel="noopener">WhatsApp</a>
+    </div>
+    <nav class="category-nav" aria-label="Catalogue categories" id="categoryNav"></nav>
+  </header>
+
+  <main>
+    <section class="trust-strip" aria-label="Service notes">
+      <span>Real photo or video checks in China</span>
+      <span>Air and sea cargo options</span>
+      <span>Receipts confirmed in WhatsApp</span>
+    </section>
+
+    <section class="cutoff-strip" id="cutoffStrip">
+      <strong id="airCutoff">Air cargo close date to be confirmed</strong>
+      <span id="seaCutoff">Sea cargo close date to be confirmed</span>
+      <a href="/how-it-works.html">View shipment timetable</a>
+    </section>
+
+    <section class="hero">
+      <div>
+        <p class="hero-index">IMPORT DESK / GHANA</p>
+        <h1>Find it in China.<br>Get it to Ghana.</h1>
+        <p class="hero-copy">Browse goods prices and build a request. Shipping is charged separately based on the goods' weight.</p>
+      </div>
+      <aside class="custom-panel">
+        <p class="panel-label">CUSTOM SOURCING</p>
+        <h2>Can’t find it?</h2>
+        <p>Paste a product link or describe what you need.</p>
+        <a class="button button-accent" href="/custom-request.html">Start a custom request</a>
+      </aside>
+    </section>
+
+    <section class="catalog-section">
+      <div class="section-heading">
+        <div>
+          <p class="section-index">01 / CATALOGUE</p>
+          <h2 id="catalogTitle">New arrivals</h2>
+        </div>
+        <div class="catalog-meta"><span id="productCount">Loading products</span><span id="pricesUpdated"></span></div>
+      </div>
+      <div class="product-grid" id="productGrid" aria-live="polite"></div>
+      <div class="empty-search" id="emptySearch" hidden>
+        <h3>No matching products</h3>
+        <p>Send us the product link or a clear description instead.</p>
+        <a class="button" href="/custom-request.html">Request this item</a>
+      </div>
+    </section>
+
+    <section class="process" id="how">
+      <div class="section-heading">
+        <div>
+          <p class="section-index">02 / PROCESS</p>
+          <h2>How it works</h2>
+        </div>
+      </div>
+      <ol class="process-grid">
+        <li><span>01</span><strong>Choose</strong><p>Build a request from the catalog or paste a link.</p></li>
+        <li><span>02</span><strong>Confirm</strong><p>Our team checks the item, quote and cargo option.</p></li>
+        <li><span>03</span><strong>Ship</strong><p>Air transit takes 7–14 days. Sea transit takes 45–55 days. Shipping is quoted separately by weight.</p></li>
+      </ol>
+    </section>
+  </main>
+
+  <aside class="mobile-request-bar" aria-label="Request list">
+    <span id="mobileRequestCount">0 items</span>
+    <a href="/review.html">Review request</a>
+  </aside>
+
+  <footer>
+    <div class="brand footer-brand"><img src="/assets/logo-full-dark.png" alt="EmmanPrime Logistics &amp; Procurement"></div>
+    <nav aria-label="Footer">
+      <a href="/how-it-works.html">How it works</a>
+      <a href="/policies.html">Policies</a>
+      <a href="/privacy.html">Privacy</a>
+    </nav>
+  </footer>
+  <script src="/api.js" defer></script>
+  <script src="/app.js" defer></script>
+</body>
+</html>
