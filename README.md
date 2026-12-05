@@ -19,7 +19,7 @@ Every catalog item offers both Air and Sea cargo. Catalog prices cover the goods
 
 ## Production environment
 
-Copy `.env.example` to `.env` and set `DATABASE_URL` to a Neon PostgreSQL database. Apply migrations and seed the sample catalog and its generated placeholder images:
+Copy `.env.example` to `.env` and set `DATABASE_URL` to the pooled Neon PostgreSQL connection string used by the app. Set `DATABASE_URL_UNPOOLED` to the direct connection string for schema migrations; the migration command prefers it when present. Apply migrations and, only when wanted, seed the sample catalog and its generated placeholder images:
 
 ```powershell
 npm run db:migrate

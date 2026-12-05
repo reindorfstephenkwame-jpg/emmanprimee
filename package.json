@@ -4,6 +4,7 @@
   "description": "",
   "main": "server.js",
   "scripts": {
+    "build": "node --check server.js",
     "start": "node -r dotenv/config server.js",
     "dev": "node -r dotenv/config --watch server.js",
     "test": "node --test tests/*.test.js",
@@ -16,6 +17,8 @@
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
+    "@neon/config": "^1.14.17",
+    "@neon/env": "^2.1.20",
     "argon2": "^0.45.2",
     "connect-pg-simple": "^10.0.0",
     "cookie-parser": "^1.4.7",
