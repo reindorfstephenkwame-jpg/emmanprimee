@@ -7,9 +7,15 @@ function secureEqual(left, right) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
+function isCronAuthorized(req) {
+  const key = req.app.locals.config.cronKey;
+  return secureEqual(req.get("x-cron-key"), key) ||
+    secureEqual(req.get("authorization"), `Bearer ${key}`);
+}
+
 function originAndCsrf(req, res, next) {
   if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
-  if (req.path === "/admin/cleanup" && secureEqual(req.get("x-cron-key"), req.app.locals.config.cronKey)) return next();
+  if (req.path === "/admin/cleanup" && isCronAuthorized(req)) return next();
   const expected = req.app.locals.config.allowedOrigin;
   if (req.get("origin") !== expected) {
     return res.status(403).json({ error: "Request origin is not allowed" });
@@ -31,4 +37,4 @@ function createCsrfToken(req, res) {
   res.json({ csrfToken: req.session.csrfToken });
 }
 
-module.exports = { originAndCsrf, createCsrfToken, secureEqual };
+module.exports = { originAndCsrf, createCsrfToken, isCronAuthorized };

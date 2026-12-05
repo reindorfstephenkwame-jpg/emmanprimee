@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "cleanup-expired-photos": {
+      "schedule": "0 */6 * * *",
+      "path": "/api/admin/cleanup",
+      "requestMethod": "POST"
+    }
+  }
+}

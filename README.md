@@ -33,7 +33,7 @@ The public storefront reads its name, logo path, palette and default WhatsApp nu
 
 Sign in at `/admin.html` with an invited admin account and its authenticator code. The desk manages products and catalogue categories, product images, prices and WhatsApp settings, Air and Sea cargo cutoffs, demand signals, private request photos, and WhatsApp handoff verification. Owners also manage team access, invitations, roles, and authenticator resets. Product visibility is controlled with the publication checkbox; hidden products remain available to edit.
 
-Configure Cloudflare Turnstile with the production hostname. Generate distinct random secrets for `SESSION_SECRET`, `TOTP_ENC_KEY` (32 bytes, base64) and `HANDOFF_HMAC_KEYS` (JSON values with at least 32 bytes). Render should use a paid instance for launch. Register `POST /api/admin/cleanup` every six hours with the `x-cron-key` header.
+Configure Cloudflare Turnstile with the production hostname. Generate distinct random secrets for `SESSION_SECRET`, `CRON_SECRET` (at least 32 bytes), `TOTP_ENC_KEY` (32 bytes, base64), and each value in `HANDOFF_HMAC_KEYS` (at least 32 bytes). Vercel sends `Authorization: Bearer $CRON_SECRET` when it runs the cleanup schedule configured in `vercel.json`; existing installations can continue using the `x-cron-key` header.
 
 ## First owner activation
 

@@ -184,3 +184,23 @@ test("admin routes require MFA-backed login and reject TOTP reuse", async () => 
     assert.equal(reused.status, 401);
   });
 });
+
+test("scheduled cleanup requires cron authorization and accepts Vercel bearer auth", async () => {
+  await withServer(async (base) => {
+    const unauthorized = await fetch(`${base}/api/admin/cleanup`, { method: "POST" });
+    assert.equal(unauthorized.status, 403);
+
+    const authorized = await fetch(`${base}/api/admin/cleanup`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${app.locals.config.cronKey}` }
+    });
+    assert.equal(authorized.status, 200);
+    assert.deepEqual(await authorized.json(), { deleted: 0 });
+
+    const legacy = await fetch(`${base}/api/admin/cleanup`, {
+      method: "POST",
+      headers: { "x-cron-key": app.locals.config.cronKey }
+    });
+    assert.equal(legacy.status, 200);
+  });
+});

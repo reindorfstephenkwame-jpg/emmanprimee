@@ -8,7 +8,7 @@ const { z } = require("zod");
 const { matchingStep, generateSecret } = require("../services/totp");
 const { decryptSecret, encryptSecret } = require("../services/secret-encryption");
 const verifyTurnstile = require("../middleware/turnstile");
-const { secureEqual } = require("../middleware/request-protection");
+const { isCronAuthorized } = require("../middleware/request-protection");
 const { verifyMessage } = require("../services/handoff-verification");
 const { normalizePhoto } = require("../services/images");
 
@@ -192,8 +192,7 @@ router.post("/setup", async (req, res) => {
 });
 
 router.post("/cleanup", async (req, res) => {
-  const expected = req.app.locals.config.cronKey;
-  if (!secureEqual(req.get("x-cron-key"), expected)) return res.status(401).json({ error: "Unauthorized" });
+  if (!isCronAuthorized(req)) return res.status(401).json({ error: "Unauthorized" });
   const deleted = await req.app.locals.db.cleanupExpiredPhotos();
   res.json({ deleted });
 });

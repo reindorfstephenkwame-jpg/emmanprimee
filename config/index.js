@@ -13,17 +13,23 @@ function config() {
   const vercelPreviewOrigin = process.env.VERCEL_ENV === "preview" && process.env.VERCEL_URL
     ? `https://${process.env.VERCEL_URL}`
     : undefined;
+  const vercelProductionOrigin = process.env.VERCEL_ENV === "production" && process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : undefined;
+  const vercelOrigin = vercelPreviewOrigin || process.env.ALLOWED_ORIGIN || vercelProductionOrigin;
+  const cronKey = process.env.CRON_SECRET || process.env.CRON_KEY;
   if (nodeEnv === "production" && memory) throw new Error("DEV_MEMORY_DB must be false in production");
   if (!memory) required("DATABASE_URL");
   if (nodeEnv === "production") {
     if (required("SESSION_SECRET").length < 32) throw new Error("SESSION_SECRET must contain at least 32 characters");
-    if (!vercelPreviewOrigin) required("ALLOWED_ORIGIN");
+    if (!vercelOrigin) required("ALLOWED_ORIGIN");
     required("TURNSTILE_SECRET");
     required("TURNSTILE_SITE_KEY");
     required("TOTP_ENC_KEY");
     required("HANDOFF_HMAC_KEYS");
     required("HANDOFF_HMAC_CURRENT");
-    required("CRON_KEY");
+    if (!cronKey) throw new Error("Missing required environment variable: CRON_SECRET");
+    if (Buffer.byteLength(cronKey) < 32) throw new Error("CRON_SECRET must contain at least 32 bytes");
   }
   const hmacKeys = JSON.parse(process.env.HANDOFF_HMAC_KEYS || '{"v1":"local-development-hmac-secret"}');
   const hmacCurrent = process.env.HANDOFF_HMAC_CURRENT || "v1";
@@ -36,7 +42,7 @@ function config() {
   if (nodeEnv === "production" && Object.values(hmacKeys).some((key) => typeof key !== "string" || Buffer.byteLength(key) < 32)) {
     throw new Error("Each HANDOFF_HMAC_KEYS value must contain at least 32 bytes");
   }
-  const allowedOrigin = vercelPreviewOrigin || process.env.ALLOWED_ORIGIN || "http://localhost:3000";
+  const allowedOrigin = vercelOrigin || "http://localhost:3000";
   let origin;
   try { origin = new URL(allowedOrigin); } catch { throw new Error("ALLOWED_ORIGIN must be an absolute URL"); }
   if (!["http:", "https:"].includes(origin.protocol) || origin.origin !== allowedOrigin) {
@@ -77,7 +83,7 @@ function config() {
     whatsappNumber: process.env.WHATSAPP_NUMBER || brand.whatsappNumber,
     turnstileSecret: process.env.TURNSTILE_SECRET,
     turnstileSiteKey: process.env.TURNSTILE_SITE_KEY,
-    cronKey: process.env.CRON_KEY,
+    cronKey,
     adminApiKey: process.env.ADMIN_API_KEY,
     totpEncKey: process.env.TOTP_ENC_KEY,
     brand
