@@ -68,30 +68,48 @@ function saveRequestList(items) {
   return false;
 }
 
+let turnstileLoadPromise;
+
+function loadTurnstile() {
+  if (typeof window.turnstile?.render === "function") return Promise.resolve(window.turnstile);
+  if (!turnstileLoadPromise) {
+    turnstileLoadPromise = new Promise((resolve, reject) => {
+      window.turnstileReady = () => {
+        if (typeof window.turnstile?.render !== "function") {
+          reject(new Error("Security check could not load"));
+          return;
+        }
+        resolve(window.turnstile);
+      };
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=turnstileReady&render=explicit";
+      script.async = true;
+      script.defer = true;
+      script.onerror = () => reject(new Error("Security check could not load"));
+      document.head.appendChild(script);
+    }).catch((error) => {
+      turnstileLoadPromise = undefined;
+      throw error;
+    });
+  }
+  return turnstileLoadPromise;
+}
+
 async function getTurnstileToken(containerId) {
   const configResponse = await fetchWithTimeout("/api/site-config", { cache: "no-store" });
   if (!configResponse.ok) throw new Error("Security check settings unavailable");
   const { turnstileSiteKey } = await configResponse.json();
   if (!turnstileSiteKey) return undefined;
-  await new Promise((resolve, reject) => {
-    if (window.turnstile) return resolve();
-    window.turnstileReady = resolve;
-    const script = document.createElement("script");
-    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=turnstileReady&render=explicit";
-    script.async = true;
-    script.defer = true;
-    script.onerror = () => reject(new Error("Security check could not load"));
-    document.head.appendChild(script);
-  });
+  const turnstile = await loadTurnstile();
   return new Promise((resolve, reject) => {
-    const widgetId = window.turnstile.render(`#${containerId}`, {
+    const widgetId = turnstile.render(`#${containerId}`, {
       sitekey: turnstileSiteKey,
       callback: resolve,
       "error-callback": () => reject(new Error("Security check failed")),
       "expired-callback": () => reject(new Error("Security check expired"))
     });
     setTimeout(() => {
-      if (!window.turnstile.getResponse(widgetId)) reject(new Error("Complete the security check"));
+      if (!turnstile.getResponse(widgetId)) reject(new Error("Complete the security check"));
     }, 120000);
   });
 }
